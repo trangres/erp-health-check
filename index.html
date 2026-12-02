@@ -90,6 +90,7 @@ textarea{min-height:90px;resize:vertical}
 .bars .bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}.bars .bar i{display:block;height:100%;border-radius:99px;transition:width .6s}
 .pain{margin-top:24px}.pain li{margin-bottom:12px}.pain li b{display:block}.pain li span{color:var(--mute);font-size:15px}
 .note{font-size:13px;color:var(--mute)}
+.opts{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));margin:14px 0 20px}.opts .card p{color:var(--mute)}
 /* booking */
 .book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;margin-top:28px}
 @media(max-width:860px){.book{grid-template-columns:minmax(0,1fr)}}
@@ -120,9 +121,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <div>
 <span class="tag">Microsoft Dynamics 365 · SAP · Oracle · NetSuite · อื่นๆ</span>
 <h1>ERP ของคุณสร้าง Value ได้เต็มประสิทธิภาพแล้วหรือยัง?</h1>
-<p class="lead">ตรวจสุขภาพ ERP หลัง go-live ใน 5 นาที ด้วย questionnaire 20 ข้อ รู้ Health Score 0–100% ทันที เห็นจุดที่เป็น pain point และโอกาส improvement แล้วคุยกับ Solution Architect ฟรี 20 นาที</p>
-<div class="cta"><a class="btn" href="#assess">ทำแบบประเมิน 20 ข้อ</a><a class="btn ghost" href="#book">จอง Free Consult 20 นาที</a></div>
-<div class="facts"><div><b>20</b>คำถาม</div><div><b>4</b>มิติที่ประเมิน</div><div><b>5 นาที</b>รู้ผลทันที</div><div><b>ฟรี</b>ไม่มีค่าใช้จ่าย</div></div>
+<p class="lead">เริ่มจากแบบประเมิน 12 ข้อ ใช้เวลาประมาณ 3 นาที รู้ Health Score 0–100% ทันที เห็นจุดที่เป็น pain point และโอกาส improvement แล้วคุยกับ Solution Architect ฟรี 20 นาที</p>
+<div class="cta"><a class="btn" href="#assess">เริ่มทำแบบประเมิน 12 ข้อ</a><a class="btn ghost" href="#book">จอง Free Consult 20 นาที</a></div>
+<div class="facts"><div><b>12</b>คำถาม</div><div><b>4</b>มิติที่ประเมิน</div><div><b>3 นาที</b>รู้ผลทันที</div><div><b>ฟรี</b>ไม่มีค่าใช้จ่าย</div></div>
 </div>
 <svg class="monitor" viewBox="0 0 520 400" role="img" aria-label="ภาพจอ vitals monitor แสดง ERP Health Score">
 <defs><linearGradient id="scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#132a63"/><stop offset="1" stop-color="#0a1840"/></linearGradient>
@@ -159,9 +160,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <p class="lead">ใช้ framework เดียวกันได้ทุกแพลตฟอร์ม ทั้ง Dynamics 365 F&amp;O, Business Central, SAP S/4HANA, SAP Business One, Oracle Fusion, NetSuite และ ERP อื่นๆ</p>
 <div class="grid" id="dims"></div>
 <div class="steps">
-<div class="step"><b>1</b><h3>ทำ Self-Assessment</h3><p class="note" style="font-size:15px">ตอบ 20 ข้อ ให้คะแนน 1–5 ตามสถานะจริง</p></div>
+<div class="step"><b>1</b><h3>ทำ Self-Assessment</h3><p class="note" style="font-size:15px">ตอบ 12 ข้อ ให้คะแนน 1–5 ตามสถานะจริง</p></div>
 <div class="step"><b>2</b><h3>รู้ Health Score</h3><p class="note" style="font-size:15px">ได้คะแนน 0–100% แยก 4 มิติ พร้อม Top pain points</p></div>
-<div class="step"><b>3</b><h3>Free Consult 20 นาที</h3><p class="note" style="font-size:15px">คุยผล online กับ Solution Architect และรับ quick-win</p></div>
+<div class="step"><b>3</b><h3>ส่งผล หรือจอง Consult</h3><p class="note" style="font-size:15px">รับรายงานทาง email หรือจอง Free Consult 20 นาที พร้อมแนบผล</p></div>
 <div class="step"><b>4</b><h3>Full Health Check</h3><p class="note" style="font-size:15px">(ถ้าต้องการ) ประเมินเชิงลึก พร้อม Improvement Roadmap</p></div>
 </div>
 </div></section>
@@ -260,35 +261,28 @@ const DIMS = [
 ];
 document.getElementById('dims').innerHTML = DIMS.map(d=>`<div class="card"><div class="ico">${svg(d.k)}</div><h3>${d.n}</h3><p><b>${d.t}</b> — ${d.d}</p></div>`).join('');
 
-// 20 questions: q text, r = recommendation when weak
+// 12 questions (3 per dimension): q text, r = recommendation when weak
 const Q = [
- ['p','User ใช้งาน ERP ครบตาม process ที่ออกแบบ โดยไม่ต้องกลับไปทำงานใน Excel นอกระบบ','ทำ Process walkthrough กับ key user หาจุดที่ทำงานนอกระบบ แล้วปรับ process หรือ configuration ให้ใช้งานในระบบได้จริง'],
- ['p','Business process ใน ERP สอดคล้องกับวิธีทำงานจริง ไม่ต้องมี workaround','ทำ Fit-gap review ของ process หลัก (O2C, P2P, R2R) เทียบกับ standard best practice'],
- ['p','User ได้รับ training เพียงพอ และมี user manual / SOP ที่อัปเดต','จัด refresher training ตาม role และทำ SOP / quick guide ที่อัปเดตตามระบบปัจจุบัน'],
+ ['p','User ใช้งาน ERP ครบตาม process ที่ออกแบบ ไม่ต้องกลับไปทำงานใน Excel หรือใช้ workaround นอกระบบ','ทำ Process walkthrough / Fit-gap review ของ process หลัก (O2C, P2P, R2R) แล้วปรับ process หรือ configuration ให้ใช้งานในระบบได้จริง พร้อม refresher training ตาม role'],
  ['p','การอนุมัติเอกสาร (PR, PO, Invoice, Expense) ทำผ่าน workflow ในระบบได้รวดเร็ว','ออกแบบ approval workflow ใหม่ พร้อม mobile approval / Power Automate เพื่อลด lead time'],
  ['p','Month-end closing เสร็จภายในเป้าหมายที่ทีม Finance กำหนด','ทำ Financial close checklist, ลด manual journal และใช้ automation ในการ reconcile'],
  ['d','Master data (Customer, Vendor, Item, Chart of Accounts) ถูกต้อง ครบถ้วน ไม่ซ้ำซ้อน','ทำ Data cleansing และกำหนด Master data governance (owner, naming rule, approval)'],
- ['d','ผู้บริหารได้ report / dashboard ที่ต้องการแบบ near real-time โดยไม่ต้องรวบรวมเอง','ออกแบบ KPI dashboard บน Power BI หรือ embedded analytics ที่ดึงจาก ERP โดยตรง'],
- ['d','ยอด stock / inventory ในระบบตรงกับของจริง และ costing น่าเชื่อถือ','ตรวจ inventory transaction flow, costing method และ cycle count process'],
- ['d','ข้อมูลระหว่าง module (Sales, Inventory, Finance) reconcile กันได้ ไม่มีส่วนต่าง','ทำ Sub-ledger to GL reconciliation review และแก้ posting profile / setup ที่ผิด'],
- ['d','มีการใช้ข้อมูลจาก ERP ในการวิเคราะห์และตัดสินใจทางธุรกิจ','กำหนด data model กลางและ self-service analytics ให้ business user ใช้ข้อมูลได้เอง'],
+ ['d','ยอด stock และตัวเลขระหว่าง module (Sales, Inventory, Finance) ตรงกัน reconcile ได้ ไม่มีส่วนต่าง','ตรวจ inventory transaction flow, costing method และทำ Sub-ledger to GL reconciliation review'],
+ ['d','ผู้บริหารได้ report / dashboard แบบ near real-time และใช้ข้อมูลจาก ERP ในการตัดสินใจ','ออกแบบ KPI dashboard บน Power BI หรือ embedded analytics ที่ดึงจาก ERP โดยตรง'],
  ['i','ERP เชื่อมต่อกับระบบอื่น (e-Commerce, WMS, HR, Bank, e-Tax) แบบอัตโนมัติ','ทำ Integration inventory และวาง integration architecture (API / middleware) แทนการ import file ด้วยมือ'],
- ['i','ระบบทำงานเร็ว ไม่มีปัญหา slow, timeout หรือ batch job ล้มเหลวบ่อย','ทำ Performance assessment: batch schedule, query, indexing และ capacity'],
- ['i','Customization อยู่ในระดับที่ควบคุมได้ และไม่เป็นอุปสรรคต่อการ upgrade','ทำ Customization review แยก keep / replace-with-standard / retire เพื่อลด technical debt'],
- ['i','ระบบอยู่บน version ที่ยังได้รับ support และมีแผน upgrade / ย้ายขึ้น cloud','ทำ Upgrade / cloud readiness assessment และวาง roadmap ตาม support lifecycle'],
- ['i','Security role และ Segregation of Duties (SoD) ถูกกำหนดอย่างเหมาะสม','ทำ Security role review และ SoD conflict analysis เพื่อลดความเสี่ยงด้าน audit'],
- ['g','มี owner ดูแลระบบชัดเจน (Key user, IT, Partner) และรู้บทบาทของตัวเอง','ตั้ง ERP Center of Excellence (CoE) และ RACI ระหว่าง business, IT และ partner'],
- ['g','Issue / ticket ได้รับการแก้ไขภายในเวลาที่ยอมรับได้ (SLA)','ทบทวน support model, SLA และ ticket backlog พร้อมจัด priority ใหม่'],
- ['g','มี roadmap การพัฒนาระบบต่อเนื่องหลัง go-live','จัดทำ ERP Improvement Roadmap 12–18 เดือน เรียงตาม business value และ effort'],
- ['g','มีการใช้ automation / AI (เช่น Power Automate, Copilot, RPA) ลดงาน manual','หา use case automation / AI agent ที่ให้ quick-win เช่น invoice processing, approval, inquiry'],
+ ['i','ระบบทำงานเร็วและเสถียร ไม่มีปัญหา slow, timeout หรือ batch job ล้มเหลวบ่อย','ทำ Performance assessment: batch schedule, query, indexing และ capacity'],
+ ['i','Customization ควบคุมได้ ระบบอยู่บน version ที่ยัง support และ upgrade / ย้ายขึ้น cloud ได้ไม่ติดปัญหา','ทำ Customization review (keep / replace-with-standard / retire) และ Upgrade / cloud readiness assessment'],
+ ['g','มี owner ดูแลระบบชัดเจน (Key user, IT, Partner) และ issue ได้รับการแก้ไขภายใน SLA','ตั้ง ERP Center of Excellence (CoE), กำหนด RACI และทบทวน support model / SLA'],
+ ['g','มี roadmap พัฒนาระบบต่อเนื่อง รวมถึงใช้ automation / AI (Power Automate, Copilot) ลดงาน manual','จัดทำ Improvement Roadmap 12–18 เดือน และหา use case automation / AI agent ที่ให้ quick-win'],
  ['g','ERP สร้าง ROI / business value ตามที่คาดหวังตอนลงทุน','ทำ Value realization review: เทียบ business case เดิมกับผลลัพธ์จริง และหา gap']
 ];
+const N=Q.length;
 const PLAT = ['Microsoft Dynamics 365 Finance & Operations','Microsoft Dynamics 365 Business Central','Dynamics AX / NAV (on-premise)','SAP S/4HANA','SAP ECC','SAP Business One','Oracle Fusion Cloud ERP','Oracle NetSuite','Oracle E-Business Suite','Odoo','ERP อื่นๆ / Local ERP'];
 const opt = a => '<option value="">— เลือก —</option>'+a.map(x=>`<option>${x}</option>`).join('');
 document.getElementById('bs').innerHTML = opt(PLAT);
 
 // state
-const KEY='erphc-v1';
+const KEY='erphc-v2';
 let st={step:0,prof:{},ans:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ans)st=s}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
@@ -303,7 +297,7 @@ function render(){
  $('next').textContent=s===4?'ดูผล Health Score':'ถัดไป';
  $('qerr').textContent='';
  const answered=Object.keys(st.ans).length;
- $('pcount').textContent=`ตอบแล้ว ${answered}/20 ข้อ`;
+ $('pcount').textContent=`ตอบแล้ว ${answered}/${N} ข้อ`;
  if(s===0){
   $('plbl').textContent='ขั้นที่ 1/5 · ข้อมูลองค์กร';
   const p=st.prof;
@@ -326,7 +320,7 @@ $('qbody').addEventListener('click',e=>{
  const b=e.target.closest('button[data-q]');if(!b)return;
  const i=+b.dataset.q;st.ans[i]=+b.dataset.v;save();
  b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
- $('pcount').textContent=`ตอบแล้ว ${Object.keys(st.ans).length}/20 ข้อ`;$('qerr').textContent='';
+ $('pcount').textContent=`ตอบแล้ว ${Object.keys(st.ans).length}/${N} ข้อ`;$('qerr').textContent='';
 });
 $('back').onclick=()=>{if(st.step>0){st.step--;save();render();$('assess').scrollIntoView()}};
 $('next').onclick=()=>{
@@ -345,9 +339,9 @@ function level(p){
  return['Critical','ควรปรับปรุงเร่งด่วน','var(--bad)','ERP ยังไม่สร้าง value ตามที่ลงทุน แนะนำ Full Health Check และ recovery plan'];
 }
 function score(){
- const sum=Q.reduce((a,_,i)=>a+(st.ans[i]||0),0); // 20 ข้อ x 5 คะแนน = 100
+ const sum=Q.reduce((a,_,i)=>a+(st.ans[i]||0),0);
  const dim=DIMS.map(d=>{const ix=Q.map((q,i)=>[q,i]).filter(([q])=>q[0]===d.k);const s=ix.reduce((a,[,i])=>a+(st.ans[i]||0),0);return{...d,p:Math.round(s/(ix.length*5)*100)}});
- return{pct:sum,dim};
+ return{pct:Math.round(sum/(N*5)*100),dim};
 }
 function showResult(quiet){
  const {pct,dim}=score();const L=level(pct);
@@ -366,21 +360,61 @@ function showResult(quiet){
  <div><h3>ผลประเมิน: ${L[3]}</h3>
  <div class="bars">${dim.map(d=>`<div class="row"><div class="top"><span>${d.n}</span><span>${d.p}%</span></div><div class="bar"><i style="width:${d.p}%;background:${col(d.p)}"></i></div></div>`).join('')}</div>
  ${weak.length?`<div class="pain"><h3>Top pain points &amp; improvement</h3><ol>${weak.map(w=>`<li><b>ข้อ ${w.i+1} (ได้ ${w.v}/5): ${w.q[1]}</b><span>แนะนำ: ${w.q[2]}</span></li>`).join('')}</ol></div>`:'<p>ไม่มีข้อที่ได้ต่ำกว่า 4 คะแนน — เยี่ยมมาก!</p>'}
- <div class="cta"><a class="btn" href="#book">คุยผลนี้ฟรี 20 นาที</a><button class="btn ghost" id="copyRes" type="button">Copy ผลประเมิน</button><button class="btn ghost" id="redo" type="button">ทำใหม่</button></div>
- <p class="note" id="copyMsg"></p>
- <p class="note">Score เป็นการประเมินเบื้องต้นจากคำตอบของคุณ (20 ข้อ × 5 คะแนน = 100%) ไม่ใช่ผลการตรวจระบบจริง</p></div></div>`;
+ <p class="note">Score เป็นการประเมินเบื้องต้นจากคำตอบของคุณ (12 ข้อ × 5 คะแนน คิดเป็น %) ไม่ใช่ผลการตรวจระบบจริง</p></div></div>
+ <h3 style="margin-top:32px">ขั้นต่อไป เลือกได้ 2 ทาง</h3>
+ <div class="opts">
+ <div class="card"><h3>1. ส่งผลประเมิน</h3><p style="margin-bottom:14px">รับรายงานสรุปผลและ recommendation ทาง email ผู้เชี่ยวชาญของเราจะทบทวนผลของคุณ</p>
+ <form id="af" class="form" novalidate>
+ <div><label for="an">ชื่อ-นามสกุล *</label><input id="an" autocomplete="name"></div>
+ <div><label for="ac">บริษัท *</label><input id="ac" autocomplete="organization"></div>
+ <div><label for="ae">Email *</label><input id="ae" type="email" autocomplete="email"></div>
+ <div><label for="ap">เบอร์โทร</label><input id="ap" type="tel" autocomplete="tel"></div>
+ <input id="ahp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+ <div style="grid-column:1/-1"><button class="btn" type="submit" style="width:100%">ส่งผลประเมิน</button><div class="err" id="aerr" role="alert"></div></div>
+ </form><div id="adone" hidden></div></div>
+ <div class="card"><h3>2. จอง Free Consult 20 นาที</h3><p style="margin-bottom:14px">คุยผลกับ Solution Architect ผ่าน Microsoft Teams ผลประเมินนี้จะแนบไปกับนัดอัตโนมัติ</p>
+ <a class="btn" href="#book" style="width:100%">เลือกวันและเวลา</a></div>
+ </div>
+ <div class="cta"><button class="btn ghost" id="copyRes" type="button">Copy ผลประเมิน</button><button class="btn ghost" id="redo" type="button">ทำแบบประเมินใหม่</button></div>
+ <p class="note" id="copyMsg"></p>`;
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('arc').setAttribute('stroke-dasharray',`${C*pct/100} ${C}`)}));
  $('redo').onclick=()=>{st={step:0,prof:st.prof,ans:{}};save();r.hidden=true;$('qwrap').hidden=false;render();$('assess').scrollIntoView()};
  $('copyRes').onclick=async()=>{try{await navigator.clipboard.writeText(resultText());$('copyMsg').textContent='Copy แล้ว'}catch(e){$('copyMsg').textContent='Copy ไม่สำเร็จ ลองเลือกข้อความเอง'}};
+ $('af').addEventListener('submit',sendAssess);
+ ['an','ac','ae','ap'].forEach((id,k)=>{const t=['bn','bc','be','bp'][k];$(id).value=$(t).value;$(id).oninput=()=>{if(!$(t).value||$(t).dataset.sync)$(t).value=$(id).value,$(t).dataset.sync=1}});
  chip();
  if(!quiet)r.scrollIntoView({block:'start'});
 }
+// full assessment payload for the API
+function payload(){
+ if(Object.keys(st.ans).length!==N)return null;
+ const r=score();
+ return{pct:r.pct,level:level(r.pct)[0],profile:st.prof,dims:r.dim.map(d=>({n:d.n,p:d.p})),
+  pains:Q.map((q,i)=>({q,i,v:st.ans[i]})).sort((a,b)=>a.v-b.v||a.i-b.i).filter(x=>x.v<=3).slice(0,3).map(w=>({no:w.i+1,q:w.q[1],v:w.v,r:w.q[2]})),
+  answers:Q.map((q,i)=>({no:i+1,d:DIMS.find(d=>d.k===q[0]).n,q:q[1],v:st.ans[i]}))};
+}
+async function sendAssess(e){
+ e.preventDefault();
+ const v=id=>$(id).value.trim(),err=$('aerr');
+ if(!v('an')||!v('ac')){err.textContent='กรุณากรอกชื่อและบริษัท';return}
+ if(!/^\S+@\S+\.\S+$/.test(v('ae'))){err.textContent='รูปแบบ Email ไม่ถูกต้อง';return}
+ const btn=$('af').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='กำลังส่ง...';err.textContent='';
+ let status=0;
+ try{const r=await fetch('/api/assess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('an'),company:v('ac'),email:v('ae'),phone:v('ap'),website:v('ahp'),score:payload()})});status=r.status}catch(x){}
+ btn.disabled=false;btn.textContent='ส่งผลประเมิน';
+ const d=$('adone');
+ if(status===200){$('af').hidden=true;d.hidden=false;d.innerHTML=`<div class="done"><h3>ส่งผลประเมินเรียบร้อย</h3><p>เราส่งรายงานสรุปไปที่ <b>${esc(v('ae'))}</b> แล้ว หากต้องการคุยรายละเอียด จอง Free Consult ได้ทางขวามือ</p></div>`;return}
+ if(status===400){err.textContent='ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';return}
+ const body=`ชื่อ: ${v('an')}\nบริษัท: ${v('ac')}\nEmail: ${v('ae')}\nโทร: ${v('ap')||'-'}\n\n`+resultText();
+ $('af').hidden=true;d.hidden=false;
+ d.innerHTML=`<div class="done"><h3>กดส่งผลประเมินทาง Email</h3><p>ระบบส่งอัตโนมัติยังไม่พร้อม กรุณากดปุ่มด้านล่างเพื่อส่งผลถึงเรา</p><div class="cta" style="margin-top:12px"><a class="btn" href="${esc(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ERP Health Check – ผลประเมิน '+v('ac'))}&body=${encodeURIComponent(body)}`)}">ส่งผลทาง Email</a></div><p class="note">ส่งไปที่ ${esc(CONTACT_EMAIL)}</p></div>`;
+}
 function resultText(){
  const {pct,dim}=score();
- return `ERP Health Score: ${pct}% (${level(pct)[0]})\nERP: ${st.prof.erp||'-'}\n`+dim.map(d=>`- ${d.n}: ${d.p}%`).join('\n');
+ return `ERP Health Score: ${pct}% (${level(pct)[0]})\nERP: ${st.prof.erp||'-'}\n`+dim.map(d=>`- ${d.n}: ${d.p}%`).join('\n')+'\n\nคำตอบ:\n'+Q.map((q,i)=>`${i+1}. [${st.ans[i]||'-'}/5] ${q[1]}`).join('\n');
 }
 function chip(){
- const done=Object.keys(st.ans).length===20;
+ const done=Object.keys(st.ans).length===N;
  $('scoreChip').textContent=done?`ผลประเมินของคุณ (${score().pct}%) จะแนบไปกับการจองอัตโนมัติ`:'ยังไม่ได้ทำแบบประเมิน? ทำก่อนได้เพื่อให้การคุยตรงจุดมากขึ้น';
  if(st.prof.erp&&!$('bs').value)$('bs').value=st.prof.erp;
 }
@@ -402,12 +436,10 @@ $('bf').addEventListener('submit',async e=>{
  if(bk.d===null||!bk.t){$('berr').textContent='กรุณาเลือกวันและเวลา';return}
  if(!v('bn')||!v('bc')){$('berr').textContent='กรุณากรอกชื่อและบริษัท';return}
  if(!/^\S+@\S+\.\S+$/.test(v('be'))){$('berr').textContent='รูปแบบ Email ไม่ถูกต้อง';return}
- const done=Object.keys(st.ans).length===20;
+ const done=Object.keys(st.ans).length===N;
  const D=days[bk.d],iso=`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')}`;
  const info=[['วันที่',fmt(D)],['เวลา',`${bk.t} (20 นาที, ICT)`],['ชื่อ',v('bn')],['บริษัท',v('bc')],['ตำแหน่ง',v('br')||'-'],['Email',v('be')],['โทร',v('bp')||'-'],['ERP',v('bs')||'-'],['Health Score',done?`${score().pct}%`:'ยังไม่ได้ประเมิน'],['Pain point',v('bnote')||'-']];
- let sc=null;
- if(done){const r=score();sc={pct:r.pct,level:level(r.pct)[0],dims:r.dim.map(d=>({n:d.n,p:d.p})),
-  pains:Q.map((q,i)=>({q,i,v:st.ans[i]})).sort((a,b)=>a.v-b.v||a.i-b.i).filter(x=>x.v<=3).slice(0,3).map(w=>`ข้อ ${w.i+1} (${w.v}/5): ${w.q[1]}`)}}
+ const sc=payload();
  const btn=$('bf').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='กำลังจอง...';$('berr').textContent='';
  let status=0;
  try{const r=await fetch('/api/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('bn'),company:v('bc'),email:v('be'),phone:v('bp'),role:v('br'),erp:v('bs'),note:v('bnote'),date:iso,time:bk.t,website:v('hp'),score:sc})});status=r.status}catch(err){status=0}
@@ -441,7 +473,7 @@ const FAQ=[
 $('faqs').innerHTML=FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 $('yr').textContent=new Date().getFullYear();
 
-if(st.step===5&&Object.keys(st.ans).length===20)showResult(true);else{if(st.step>4)st.step=4;render();chip()}
+if(st.step===5&&Object.keys(st.ans).length===N)showResult(true);else{if(st.step>4)st.step=4;render();chip()}
 }
 </script>
 </body>
