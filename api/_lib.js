@@ -62,20 +62,26 @@ export function cleanScore(s) {
 }
 
 // HTML blocks
-export function scoreHtml(s, { answers = false } = {}) {
-  if (!s) return "<p><i>ยังไม่ได้ทำแบบประเมิน</i></p>";
+export const langOf = v => (v === "en" ? "en" : "th");
+const TX = {
+  th: { none: "ยังไม่ได้ทำแบบประเมิน", pains: "Top pain points &amp; recommendation", q: "ข้อ", rec: "แนะนำ", all: "คำตอบทั้งหมด" },
+  en: { none: "Assessment not completed", pains: "Top pain points &amp; recommendations", q: "Q", rec: "Recommended", all: "All answers" }
+};
+export function scoreHtml(s, { answers = false, lang = "th" } = {}) {
+  const x0 = TX[langOf(lang)];
+  if (!s) return `<p><i>${x0.none}</i></p>`;
   const pr = s.profile;
   return `<p style="font-size:18px"><b>ERP Health Score: ${s.pct}%</b> (${esc(s.level)})</p>
   <p>ERP: ${esc(pr.erp || "-")} · Industry: ${esc(pr.ind || "-")} · Users: ${esc(pr.size || "-")} · Go-live: ${esc(pr.age || "-")}</p>
   <ul>${s.dims.map(d => `<li>${esc(d.n)}: <b>${d.p}%</b></li>`).join("")}</ul>
-  ${s.pains.length ? `<p><b>Top pain points &amp; recommendation</b></p><ol>${s.pains.map(x =>
-    `<li><b>ข้อ ${x.no} (${x.v}/5):</b> ${esc(x.q)}<br><span style="color:#555">แนะนำ: ${esc(x.r)}</span></li>`).join("")}</ol>` : ""}
-  ${answers && s.answers.length ? `<p><b>คำตอบทั้งหมด</b></p><table cellpadding="4" style="border-collapse:collapse">
+  ${s.pains.length ? `<p><b>${x0.pains}</b></p><ol>${s.pains.map(x =>
+    `<li><b>${x0.q} ${x.no} (${x.v}/5):</b> ${esc(x.q)}<br><span style="color:#555">${x0.rec}: ${esc(x.r)}</span></li>`).join("")}</ol>` : ""}
+  ${answers && s.answers.length ? `<p><b>${x0.all}</b></p><table cellpadding="4" style="border-collapse:collapse">
     ${s.answers.map(a => `<tr><td>${a.no}</td><td>${esc(a.d)}</td><td>${esc(a.q)}</td><td style="text-align:right"><b>${a.v}/5</b></td></tr>`).join("")}</table>` : ""}`;
 }
 
 export function contactHtml(c) {
-  const rows = [["ชื่อ", c.name], ["บริษัท", c.company], ["ตำแหน่ง", c.role], ["Email", c.email], ["โทร", c.phone], ["ERP", c.erp], ["Pain point", c.note]]
+  const rows = [["ชื่อ", c.name], ["บริษัท", c.company], ["ตำแหน่ง", c.role], ["Email", c.email], ["โทร", c.phone], ["ERP", c.erp], ["Pain point", c.note], ["Source", c.src], ["Language", c.lang]]
     .filter(r => r[1] !== undefined);
   return `<table cellpadding="4">${rows.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1] || "-")}</td></tr>`).join("")}</table>`;
 }
