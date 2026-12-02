@@ -1,6 +1,6 @@
 // POST /api/book — book a 20-min Teams consult with the ERP Self-Assessment attached
 // 1) Check organizer is free  2) Create Teams meeting (invite goes to customer)  3) Lead email to organizer
-import { TZ, langOf, readBody, configured, clip, isEmail, token, graph, sendMail, cleanScore, scoreHtml, contactHtml, esc } from "./_lib.js";
+import { leadTag, TZ, langOf, readBody, configured, clip, isEmail, token, graph, sendMail, cleanScore, scoreHtml, contactHtml, esc } from "./_lib.js";
 
 const SLOTS = ["09:00","09:30","10:00","10:30","11:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30"];
 const pad = n => String(n).padStart(2, "0");
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
 
     await sendMail(t, org, {
       to: org,
-      subject: `[Lead] ERP Health Check – ${c.company}${s ? ` – Score ${s.pct}%` : ""} – นัด ${date} ${time}`,
+      subject: `${leadTag(s)}[Lead] ERP Health Check – ${c.company}${s ? ` – Score ${s.pct}%` : ""} – นัด ${date} ${time}`,
       html: `<p>มีการจอง Free Consult ใหม่: <b>${esc(date)} ${esc(time)}</b> (ICT)</p>${contactHtml(c)}<hr>${scoreHtml(s, { answers: true })}
              <p>Teams: ${esc(ev?.onlineMeeting?.joinUrl || "-")}</p>`,
       replyTo: { address: c.email, name: c.name }

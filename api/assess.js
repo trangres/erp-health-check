@@ -1,6 +1,6 @@
 // POST /api/assess — submit ERP Self-Assessment only (no appointment)
 // 1) Lead email with full answers to the organizer  2) Result report email to the customer
-import { esc, langOf, readBody, configured, clip, isEmail, token, sendMail, cleanScore, scoreHtml, contactHtml } from "./_lib.js";
+import { leadTag, esc, langOf, readBody, configured, clip, isEmail, token, sendMail, cleanScore, scoreHtml, contactHtml } from "./_lib.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     const t = await token();
     await sendMail(t, org, {
       to: org,
-      subject: `[Lead] ERP Self-Assessment – ${c.company} – Score ${s.pct}%`,
+      subject: `${leadTag(s)}[Lead] ERP Self-Assessment – ${c.company} – Score ${s.pct}%`,
       html: `<p>มีผู้ส่งผล ERP Self-Assessment (ยังไม่ได้จองนัด)</p>${contactHtml(c)}<hr>${scoreHtml(s, { answers: true })}`,
       replyTo: { address: c.email, name: c.name }
     });

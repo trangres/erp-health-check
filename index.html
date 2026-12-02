@@ -119,6 +119,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .adv .fit b{color:var(--mag)}
 .incl{display:grid;gap:10px 24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:24px 0 0;padding:0;list-style:none}
 .incl li{padding-left:28px;position:relative}.incl li::before{content:"";position:absolute;left:4px;top:.55em;width:12px;height:7px;border-left:2.5px solid var(--mag);border-bottom:2.5px solid var(--mag);transform:rotate(-45deg)}
+.verdict{margin:20px 0 14px;padding:18px 20px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg)}
+.verdict h3{margin-bottom:6px}.verdict ul{margin:0 0 10px;padding-left:20px}.verdict li{margin-bottom:4px}
+.verdict.v1{border-color:var(--warn)}.verdict.v2{border-color:var(--mag);background:var(--mag-soft)}
 .hint{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--mag-soft);font-size:15px}
 </style>
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
@@ -308,7 +311,14 @@ th:{
  faqH:'คำถามที่พบบ่อย',
  disc:'Microsoft, Dynamics 365, SAP, Oracle, NetSuite, Odoo และชื่อผลิตภัณฑ์อื่นที่กล่าวถึง เป็นเครื่องหมายการค้าหรือเครื่องหมายการค้าจดทะเบียนของเจ้าของแต่ละราย บริการ ERP Health Check เป็นบริการที่ปรึกษาอิสระ ไม่ได้มีความเกี่ยวข้อง ได้รับการสนับสนุน หรือได้รับการรับรองจากบริษัทดังกล่าว',
  days:['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],months:['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],yr:y=>y+543,
- otherErp:'ERP อื่นๆ / Local ERP',
+ otherErp:'ERP อื่นๆ / Local ERP',noErp:'ยังไม่มี ERP (ใช้โปรแกรมบัญชี / Excel)',
+ pPlan:'แผนเรื่อง ERP',pTime:'ช่วงเวลาที่ต้องการเริ่ม',
+ plans:['ยังไม่มีแผน','อยากปรับปรุงระบบเดิมให้ดีขึ้น','กำลังพิจารณาเปลี่ยน / ลง ERP ใหม่','ยังไม่แน่ใจ ต้องการคำแนะนำ'],
+ times:['ภายใน 6 เดือน','6–12 เดือน','มากกว่า 12 เดือน','ยังไม่กำหนด'],
+ vH:['แนวทางที่แนะนำ: ปรับปรุงระบบเดิม (Optimize)','แนวทางที่แนะนำ: ประเมินทั้งการปรับปรุงและการเปลี่ยนระบบ','แนวทางที่แนะนำ: พิจารณาเปลี่ยน ERP (Replacement)'],
+ vP:['ปัญหาส่วนใหญ่แก้ได้ด้วยการปรับ process, data และ configuration โดยไม่ต้องลงทุนระบบใหม่','มีสัญญาณทั้งสองด้าน ควรเปรียบเทียบต้นทุนการปรับปรุงระบบเดิมกับการเปลี่ยนระบบ (TCO 3–5 ปี) ก่อนตัดสินใจ','มีหลายสัญญาณว่าระบบปัจจุบันอาจไม่รองรับธุรกิจในระยะยาว ควรเริ่มทำ requirement และเปรียบเทียบ ERP ทางเลือก'],
+ vWhy:'เหตุผล',vOpts:'ทางเลือกที่ควรพิจารณาตามขนาดองค์กร: ',vAdv:'ดูทางเลือก ERP',vBook:'คุยเรื่องนี้ฟรี 20 นาที',
+ rPlan:'คุณกำลังพิจารณาเปลี่ยน / ลง ERP ใหม่',rNoErp:'ยังไม่มีระบบ ERP กลาง',rLegacy:'ระบบปัจจุบันเป็นรุ่นเก่า (on-premise / ใกล้หมด support)',rUpgrade:'Customization หรือ version เป็นอุปสรรคต่อการ upgrade (ข้อ 9)',rRoi:'ERP ยังไม่สร้าง ROI ตามที่คาดหวัง (ข้อ 12)',rAge:'ใช้งานมาแล้วมากกว่า 5 ปี',rScore:'Health Score ต่ำกว่า 40%',rNone:'ระบบปัจจุบันยังรองรับธุรกิจได้ ปัญหาหลักอยู่ที่วิธีใช้งานและข้อมูล',
  inds:['Manufacturing','Distribution / Trading','Retail / Commerce','Professional Services','Construction / Real Estate','Food & Beverage','Healthcare','อื่นๆ'],
  sizes:['น้อยกว่า 25','25–100','101–300','มากกว่า 300'],
  ages:['ยังไม่ go-live / กำลัง implement','น้อยกว่า 1 ปี','1–3 ปี','3–5 ปี','มากกว่า 5 ปี']
@@ -360,7 +370,14 @@ en:{
  faqH:'Frequently asked questions',
  disc:'Microsoft, Dynamics 365, SAP, Oracle, NetSuite, Odoo and other product names mentioned are trademarks or registered trademarks of their respective owners. ERP Health Check is an independent consulting service and is not affiliated with, sponsored by, or endorsed by these companies.',
  days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],yr:y=>y,
- otherErp:'Other / local ERP',
+ otherErp:'Other / local ERP',noErp:'No ERP yet (accounting software / Excel)',
+ pPlan:'ERP plans',pTime:'Target start',
+ plans:['No plans yet','Improve our current ERP','Considering a new / replacement ERP','Not sure — need advice'],
+ times:['Within 6 months','6–12 months','More than 12 months','Not decided'],
+ vH:['Recommended path: optimize your current ERP','Recommended path: evaluate both optimizing and replacing','Recommended path: consider replacing your ERP'],
+ vP:['Most issues can be fixed through process, data and configuration changes without investing in a new system.','There are signals on both sides. Compare the cost of improving your current system against replacing it (3–5 year TCO) before deciding.','Several signals suggest your current system may not support the business long-term. Start gathering requirements and comparing alternative ERPs.'],
+ vWhy:'Why',vOpts:'Options to consider for your size: ',vAdv:'See ERP options',vBook:'Discuss this free for 20 min',
+ rPlan:'You are considering a new / replacement ERP',rNoErp:'No central ERP system yet',rLegacy:'Your current system is a legacy version (on-premise / nearing end of support)',rUpgrade:'Customization or version is blocking upgrades (Q9)',rRoi:'The ERP is not delivering the expected ROI (Q12)',rAge:'Live for more than 5 years',rScore:'Health Score below 40%',rNone:'Your current system can still support the business; the main issues are in usage and data',
  inds:['Manufacturing','Distribution / Trading','Retail / Commerce','Professional Services','Construction / Real Estate','Food & Beverage','Healthcare','Other'],
  sizes:['Fewer than 25','25–100','101–300','More than 300'],
  ages:['Not live yet / implementing','Less than 1 year','1–3 years','3–5 years','More than 5 years']
@@ -408,7 +425,8 @@ const N = Q.length;
 const qT = i => Q[i][L];
 const dimOf = k => DIMS.find(d => d.k === k);
 const PLAT0 = ['Microsoft Dynamics 365 Finance & Operations','Microsoft Dynamics 365 Business Central','Dynamics AX / NAV (on-premise)','SAP S/4HANA','SAP ECC','SAP Business One','Oracle Fusion Cloud ERP','Oracle NetSuite','Oracle E-Business Suite','Odoo'];
-const PLAT = () => PLAT0.concat([t('otherErp')]);
+const PLAT = () => PLAT0.concat([t('otherErp'), t('noErp')]);
+const NO_ERP = PLAT0.length + 1, LEGACY = [2, 4, 8];
 
 const ADV = {
  th:{cards:[
@@ -456,7 +474,7 @@ let st = {step:0, prof:{}, ans:{}};
 try { const s = JSON.parse(ls.get(KEY)); if (s && s.ans) st = s; } catch(e) {}
 const save = () => ls.set(KEY, JSON.stringify(st));
 const opt = (a, sel) => `<option value="">${t('choose')}</option>` + a.map((x, i) => `<option value="${i}"${String(sel) === String(i) ? ' selected' : ''}>${esc(x)}</option>`).join('');
-const profText = (k, v) => { if (v === undefined || v === '') return ''; const m = {erp:PLAT(), ind:t('inds'), size:t('sizes'), age:t('ages')}[k]; return m[+v] || ''; };
+const profText = (k, v) => { if (v === undefined || v === '') return ''; const m = {erp:PLAT(), ind:t('inds'), size:t('sizes'), age:t('ages'), plan:t('plans'), time:t('times')}[k]; return m[+v] || ''; };
 
 // ---------- Static rendering ----------
 function renderStatic(){
@@ -487,8 +505,10 @@ function render(){
   <div><label for="pf">${t('pErp')}</label><select id="pf">${opt(PLAT(), p.erp)}</select></div>
   <div><label for="pi">${t('pInd')}</label><select id="pi">${opt(t('inds'), p.ind)}</select></div>
   <div><label for="pz">${t('pSize')}</label><select id="pz">${opt(t('sizes'), p.size)}</select></div>
-  <div><label for="pg">${t('pAge')}</label><select id="pg">${opt(t('ages'), p.age)}</select></div></div>`;
-  [['pf','erp'],['pi','ind'],['pz','size'],['pg','age']].forEach(([id,k]) => { const el = $(id); el.onchange = () => { st.prof[k] = el.value; save(); }; });
+  <div><label for="pg">${t('pAge')}</label><select id="pg">${opt(t('ages'), p.age)}</select></div>
+  <div><label for="pp">${t('pPlan')}</label><select id="pp">${opt(t('plans'), p.plan)}</select></div>
+  <div><label for="pt">${t('pTime')}</label><select id="pt">${opt(t('times'), p.time)}</select></div></div>`;
+  [['pf','erp'],['pi','ind'],['pz','size'],['pg','age'],['pp','plan'],['pt','time']].forEach(([id,k]) => { const el = $(id); el.onchange = () => { st.prof[k] = el.value; save(); }; });
   return;
  }
  const d = DIMS[s-1];
@@ -524,6 +544,20 @@ function score(){
  const dim = DIMS.map(d => { const ix = Q.map((q,i) => [q,i]).filter(([q]) => q.k === d.k); const s = ix.reduce((a,[,i]) => a + (st.ans[i]||0), 0); return {...d, p:Math.round(s/(ix.length*5)*100)}; });
  return {pct:Math.round(sum/(N*5)*100), dim};
 }
+function verdict(){
+ const {pct} = score(), p = st.prof, plat = p.erp === undefined || p.erp === '' ? -1 : +p.erp, R = []; let sig = 0;
+ if (p.plan === '2'){ sig += 2; R.push(t('rPlan')); }
+ if (plat === NO_ERP){ sig += 3; R.push(t('rNoErp')); }
+ if (LEGACY.includes(plat)){ sig++; R.push(t('rLegacy')); }
+ if (st.ans[8] && st.ans[8] <= 2){ sig++; R.push(t('rUpgrade')); }
+ if (st.ans[11] && st.ans[11] <= 2){ sig++; R.push(t('rRoi')); }
+ if (p.age === '4'){ sig++; R.push(t('rAge')); }
+ if (pct < 40){ sig++; R.push(t('rScore')); }
+ const v = sig >= 3 ? 2 : sig >= 2 ? 1 : 0;
+ const sz = p.size === undefined || p.size === '' ? -1 : +p.size;
+ const opts = sz === 3 ? ['Microsoft Dynamics 365 Finance & Operations'] : sz === 2 ? ['Microsoft Dynamics 365 Business Central','Microsoft Dynamics 365 Finance & Operations'] : sz >= 0 ? ['Odoo','Microsoft Dynamics 365 Business Central'] : ['Odoo','Microsoft Dynamics 365 Business Central','Microsoft Dynamics 365 Finance & Operations'];
+ return {v, reasons: R.length ? R : [t('rNone')], opts};
+}
 const weakest = () => Q.map((q,i) => ({i, v:st.ans[i]})).sort((a,b) => a.v-b.v || a.i-b.i).filter(x => x.v <= 3).slice(0,3);
 
 function showResult(quiet){
@@ -545,7 +579,9 @@ function showResult(quiet){
  <div><h3>${t('resH')}${Lv[2]}</h3>
  <div class="bars">${dim.map(d => `<div class="row"><div class="top"><span>${d.n}</span><span>${d.p}%</span></div><div class="bar"><i style="width:${d.p}%;background:${LVC[lvIdx(d.p)]}"></i></div></div>`).join('')}</div>
  ${weak.length ? `<div class="pain"><h3>${t('painH')}</h3><ol>${weak.map(w => `<li><b>${t('got')(w.i+1, w.v)}${qT(w.i)[0]}</b><span>${t('rec')}${qT(w.i)[1]}</span></li>`).join('')}</ol></div>` : `<p>${t('noPain')}</p>`}
- ${pct < 60 ? `<p class="hint">${t('lowHint')}</p>` : ''}
+ ${(() => { const V = verdict(); return `<div class="verdict v${V.v}"><h3>${t('vH')[V.v]}</h3><p>${t('vP')[V.v]}</p>
+ <p style="margin:0 0 4px"><b>${t('vWhy')}</b></p><ul>${V.reasons.map(x => `<li>${x}</li>`).join('')}</ul>
+ ${V.v > 0 ? `<p>${t('vOpts')}<b>${V.opts.join(' · ')}</b></p><div class="cta" style="margin-top:8px"><a class="btn" href="#advisory">${t('vAdv')}</a><a class="btn ghost" href="#book">${t('vBook')}</a></div>` : ''}</div>`; })()}
  <p class="note">${t('resNote')}</p></div></div>
  <h3 style="margin-top:32px">${t('nextH')}</h3>
  <div class="opts">
@@ -579,13 +615,15 @@ function showResult(quiet){
 function resultText(){
  const {pct, dim} = score();
  return `ERP Health Score: ${pct}% (${t('lv')[lvIdx(pct)][0]})\nERP: ${profText('erp', st.prof.erp) || '-'}\n` + dim.map(d => `- ${d.n}: ${d.p}%`).join('\n')
+  + '\n\n' + (() => { const V = verdict(); return t('vH')[V.v] + '\n' + V.reasons.map(x => '- ' + x).join('\n') + (V.v > 0 ? '\n' + t('vOpts') + V.opts.join(', ') : ''); })()
   + '\n\n' + Q.map((q,i) => `${i+1}. [${st.ans[i]||'-'}/5] ${qT(i)[0]}`).join('\n');
 }
 function payload(){
  if (!done()) return null;
  const r = score();
  return {pct:r.pct, level:t('lv')[lvIdx(r.pct)][0], lang:L,
-  profile:{erp:profText('erp', st.prof.erp), ind:profText('ind', st.prof.ind), size:profText('size', st.prof.size), age:profText('age', st.prof.age)},
+  profile:{erp:profText('erp', st.prof.erp), ind:profText('ind', st.prof.ind), size:profText('size', st.prof.size), age:profText('age', st.prof.age), plan:profText('plan', st.prof.plan), time:profText('time', st.prof.time)},
+  rec:(() => { const V = verdict(); return {v:V.v, label:t('vH')[V.v], reasons:V.reasons, opts:V.v > 0 ? V.opts : []}; })(),
   dims:r.dim.map(d => ({n:d.n, p:d.p})),
   pains:weakest().map(w => ({no:w.i+1, q:qT(w.i)[0], v:w.v, r:qT(w.i)[1]})),
   answers:Q.map((q,i) => ({no:i+1, d:dimOf(q.k).n, q:qT(i)[0], v:st.ans[i]}))};
