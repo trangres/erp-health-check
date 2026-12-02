@@ -209,6 +209,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <div><label for="bs">ERP ที่ใช้อยู่</label><select id="bs"></select></div>
 <div><label for="br">ตำแหน่ง</label><input id="br" autocomplete="organization-title"></div>
 <div style="grid-column:1/-1"><label for="bnote">Pain point ที่อยากคุย</label><textarea id="bnote"></textarea></div>
+<input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
 <div style="grid-column:1/-1"><button class="btn" type="submit" style="width:100%">ยืนยันการจอง</button><div class="err" id="berr" role="alert"></div></div>
 </form>
 </div>
@@ -395,19 +396,34 @@ $('slots').innerHTML=SLOTS.map(t=>{const [h,m]=t.split(':').map(Number),e=new Da
 const pick=(box,attr,key)=>box.addEventListener('click',e=>{const b=e.target.closest(`button[${attr}]`);if(!b)return;bk[key]=b.getAttribute(attr);box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('berr').textContent=''});
 pick($('days'),'data-d','d');pick($('slots'),'data-t','t');
 
-$('bf').addEventListener('submit',e=>{
+$('bf').addEventListener('submit',async e=>{
  e.preventDefault();
  const v=id=>$(id).value.trim();
  if(bk.d===null||!bk.t){$('berr').textContent='กรุณาเลือกวันและเวลา';return}
  if(!v('bn')||!v('bc')){$('berr').textContent='กรุณากรอกชื่อและบริษัท';return}
  if(!/^\S+@\S+\.\S+$/.test(v('be'))){$('berr').textContent='รูปแบบ Email ไม่ถูกต้อง';return}
  const done=Object.keys(st.ans).length===20;
- const info=[['วันที่',fmt(days[bk.d])],['เวลา',`${bk.t} (20 นาที, ICT)`],['ชื่อ',v('bn')],['บริษัท',v('bc')],['ตำแหน่ง',v('br')||'-'],['Email',v('be')],['โทร',v('bp')||'-'],['ERP',v('bs')||'-'],['Health Score',done?`${score().pct}%`:'ยังไม่ได้ประเมิน'],['Pain point',v('bnote')||'-']];
- const body=info.map(x=>x.join(': ')).join('\n')+(done?'\n\n'+resultText():'');
- const mail=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ERP Health Check – Free Consult '+fmt(days[bk.d])+' '+bk.t)}&body=${encodeURIComponent(body)}`;
+ const D=days[bk.d],iso=`${D.getFullYear()}-${String(D.getMonth()+1).padStart(2,'0')}-${String(D.getDate()).padStart(2,'0')}`;
+ const info=[['วันที่',fmt(D)],['เวลา',`${bk.t} (20 นาที, ICT)`],['ชื่อ',v('bn')],['บริษัท',v('bc')],['ตำแหน่ง',v('br')||'-'],['Email',v('be')],['โทร',v('bp')||'-'],['ERP',v('bs')||'-'],['Health Score',done?`${score().pct}%`:'ยังไม่ได้ประเมิน'],['Pain point',v('bnote')||'-']];
+ let sc=null;
+ if(done){const r=score();sc={pct:r.pct,level:level(r.pct)[0],dims:r.dim.map(d=>({n:d.n,p:d.p})),
+  pains:Q.map((q,i)=>({q,i,v:st.ans[i]})).sort((a,b)=>a.v-b.v||a.i-b.i).filter(x=>x.v<=3).slice(0,3).map(w=>`ข้อ ${w.i+1} (${w.v}/5): ${w.q[1]}`)}}
+ const btn=$('bf').querySelector('button[type=submit]');btn.disabled=true;btn.textContent='กำลังจอง...';$('berr').textContent='';
+ let status=0;
+ try{const r=await fetch('/api/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:v('bn'),company:v('bc'),email:v('be'),phone:v('bp'),role:v('br'),erp:v('bs'),note:v('bnote'),date:iso,time:bk.t,website:v('hp'),score:sc})});status=r.status}catch(err){status=0}
+ btn.disabled=false;btn.textContent='ยืนยันการจอง';
+ if(status===409){$('berr').textContent='ช่วงเวลานี้ไม่ว่างแล้ว กรุณาเลือกเวลาอื่น';return}
+ if(status===400){$('berr').textContent='ข้อมูลหรือช่วงเวลาไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';return}
  $('bookForm').hidden=true;const b=$('bookDone');b.hidden=false;
- b.innerHTML=`<div class="done"><h3>เกือบเสร็จแล้ว — ส่งคำขอจองเพื่อยืนยัน</h3>
- <dl>${info.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+ const dl=`<dl>${info.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
+ if(status===200){
+  b.innerHTML=`<div class="done"><h3>จองเรียบร้อยแล้ว</h3><p>เราส่ง Microsoft Teams invite ไปที่ <b>${esc(v('be'))}</b> แล้ว กรุณากด Accept ในปฏิทินของคุณ</p>${dl}</div>`;
+  return;
+ }
+ // Fallback: API not available -> email
+ const body=info.map(x=>x.join(': ')).join('\n')+(done?'\n\n'+resultText():'');
+ const mail=`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('ERP Health Check – Free Consult '+fmt(D)+' '+bk.t)}&body=${encodeURIComponent(body)}`;
+ b.innerHTML=`<div class="done"><h3>เกือบเสร็จแล้ว — ส่งคำขอจองเพื่อยืนยัน</h3>${dl}
  <div class="cta" style="margin-top:12px"><a class="btn" href="${esc(mail)}">ส่งคำขอจองทาง Email</a><button class="btn ghost" id="cpB" type="button">Copy รายละเอียด</button><button class="btn ghost" id="edB" type="button">แก้ไข</button></div>
  <p class="note" id="cpMsg" style="margin-top:10px">ส่งไปที่ ${esc(CONTACT_EMAIL)} · ทีมงานจะส่ง Microsoft Teams invite ยืนยันภายใน 1 วันทำการ</p></div>`;
  $('cpB').onclick=async()=>{try{await navigator.clipboard.writeText(body);$('cpMsg').textContent='Copy แล้ว — วางใน email ถึง '+CONTACT_EMAIL}catch(e){$('cpMsg').textContent='Copy ไม่สำเร็จ'}};
