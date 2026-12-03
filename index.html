@@ -261,7 +261,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const ls = {get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 // ---------- Language ----------
-let L = (new URLSearchParams(location.search).get('lang') || ls.get('erphc-lang') || ((navigator.language||'').toLowerCase().startsWith('th') ? 'th' : 'en'));
+let L = (new URLSearchParams(location.search).get('lang') || ls.get('erphc-lang') || 'th');
 if (L !== 'th' && L !== 'en') L = 'th';
 
 const T = {
